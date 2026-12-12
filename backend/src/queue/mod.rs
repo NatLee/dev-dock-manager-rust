@@ -6,7 +6,6 @@ mod jobs;
 
 use redis::AsyncCommands;
 use serde::{Deserialize, Serialize};
-use std::time::{SystemTime, UNIX_EPOCH};
 
 const QUEUE_KEY: &str = "dev_dock_manager:queue";
 
@@ -80,16 +79,6 @@ impl Notification {
     }
 }
 
-fn new_task_id() -> String {
-    format!(
-        "{:x}",
-        SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .unwrap()
-            .as_nanos()
-    )
-}
-
 /// 把任務寫入 Redis 佇列；回傳 task_id 供前端對照。
 pub async fn enqueue(redis_url: &str, owner_id: Option<i64>, job: Job) -> Result<String, String> {
     let client = redis::Client::open(redis_url).map_err(|e| e.to_string())?;
@@ -97,7 +86,7 @@ pub async fn enqueue(redis_url: &str, owner_id: Option<i64>, job: Job) -> Result
         .get_multiplexed_async_connection()
         .await
         .map_err(|e| e.to_string())?;
-    let task_id = new_task_id();
+    let task_id = uuid::Uuid::new_v4().simple().to_string();
     let payload = serde_json::to_string(&EnqueuedJob {
         task_id: task_id.clone(),
         owner_id,
