@@ -7,15 +7,9 @@ use bollard::Docker;
 
 /// 建立暫存容器執行 nvidia-smi；成功則表示 nvdocker 可用，結束後會移除容器。
 pub async fn can_use_nvidia_docker(docker: &Docker, image: &str) -> bool {
-    let name = format!(
-        "nvidia-check-{}",
-        std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .unwrap()
-            .as_millis()
-    );
+    let name = format!("nvidia-check-{}", uuid::Uuid::new_v4().simple());
     let opts = CreateContainerOptions {
-        name: Some(name.clone()),
+        name: Some(name),
         ..Default::default()
     };
     let create = match docker.create_container(Some(opts), check_container(image)).await {
