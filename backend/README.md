@@ -1,6 +1,6 @@
 # Backend (Rust)
 
-Backend for Dev Dock Manager. Full project docs (quick start, API, create user, dev-tool): see [README.md](../README.md) at the project root.
+Backend for Dev Dock Manager. Quick start: see the [project README](../README.md). API reference: [how it works](../docs/how-it-works.md#api-backend). Creating users and `dev-tool.sh`: [installation and settings](../docs/installation.md).
 
 **Local run** (from this directory):
 
